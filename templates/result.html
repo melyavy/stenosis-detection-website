@@ -1,0 +1,89 @@
+{% extends 'base.html' %} {% block title %}Detection Result{% endblock %} {%
+block content %}
+<div class="page-section" id="resultPage">
+  <h2>Detection Result</h2>
+
+  <div class="detect-note-box notice-warning">
+    <div class="detect-note-icon"><i data-feather="alert-triangle"></i></div>
+    <p>
+      This is a research prototype and <strong>not a medical diagnosis</strong>.
+      Results must be reviewed by a qualified clinician. Make sure the uploaded
+      image is a coronary angiography image.
+    </p>
+  </div>
+
+  <p id="frameBanner" class="frame-banner" hidden></p>
+
+  <div class="compare-grid">
+    <figure>
+      <figcaption>Original</figcaption>
+      <img id="origImg" class="compare-img" alt="Original image" />
+    </figure>
+    <figure>
+      <figcaption>Detection</figcaption>
+      <canvas
+        id="resultCanvas"
+        class="compare-img"
+        aria-label="Image with detected stenosis boxes"
+      ></canvas>
+    </figure>
+  </div>
+
+  <div class="panel">
+    <h3><i data-feather="sliders"></i> Confidence threshold</h3>
+    <div class="threshold-row">
+      <input type="range" id="thrSlider" step="0.01" />
+      <output id="thrValue" class="thr-value">0.50</output>
+    </div>
+    <label class="check-label">
+      <input type="checkbox" id="showLabels" checked /> Show confidence labels
+      on image
+    </label>
+    <p id="thrSummary" class="thr-summary"></p>
+    <p class="panel-desc">
+      A lower threshold shows more candidates but raises the chance of false
+      alarms; a higher threshold is stricter but may miss stenoses. On the test
+      set at 0.50 the model reached
+      <strong>precision {{ info.precision }}</strong> and
+      <strong>recall {{ info.recall }}</strong>.
+    </p>
+  </div>
+
+  <div class="panel">
+    <h3><i data-feather="list"></i> Detections</h3>
+    <div class="table-wrap">
+      <table class="det-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Location (x1, y1) – (x2, y2)</th>
+            <th>Size (px)</th>
+            <th>Confidence</th>
+          </tr>
+        </thead>
+        <tbody id="detBody"></tbody>
+      </table>
+    </div>
+    <p id="emptyMsg" class="empty-msg" hidden></p>
+  </div>
+
+  <div class="action-row">
+    <button type="button" class="main-btn" id="dlImage">Download Image</button>
+    <button type="button" class="main-btn" id="dlReport">
+      Download Report (JSON)
+    </button>
+    <a id="anotherFrame" class="main-btn secondary" hidden>Try Another Frame</a>
+    <a href="{{ url_for('detect_page') }}" class="main-btn secondary"
+      >New Detection</a
+    >
+  </div>
+
+  <p id="expiryNote" class="expiry-note"></p>
+</div>
+
+<script id="resultData" type="application/json">
+  {{ data|tojson }}
+</script>
+{% endblock %} {% block scripts %}
+<script src="{{ url_for('static', filename='js/result.js') }}"></script>
+{% endblock %}

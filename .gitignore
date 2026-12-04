@@ -1,0 +1,6 @@
+jobs/
+.secret_key
+__pycache__/
+*.pyc
+model/best_model.pth
+env/

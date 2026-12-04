@@ -1,0 +1,11 @@
+{% extends 'base.html' %} {% block title %}Home{% endblock %} {% block content
+%}
+<div class="hero-box">
+  <h1>Stenosis Detection on Coronary Angiography Images Using Deep Learning</h1>
+  <p>
+    An artificial-intelligence web application that helps identify areas of
+    coronary artery narrowing automatically, quickly, and efficiently.
+  </p>
+  <a href="{{ url_for('detect_page') }}" class="main-btn">Start Detection</a>
+</div>
+{% endblock %}

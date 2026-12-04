@@ -1,0 +1,70 @@
+{% extends 'base.html' %} {% block title %}Detection{% endblock %} {% block
+content %}
+<div class="upload-box">
+  <h2>Coronary Artery Stenosis Detection</h2>
+
+  <div class="upload-inner-box">
+    <div class="upload-form-center">
+      <div class="upload-icon"><i data-feather="image"></i></div>
+
+      <p class="upload-text">
+        Upload a coronary angiography X-ray image (JPG / JPEG / PNG / IMA)
+      </p>
+
+      <form id="uploadForm">
+        <input
+          type="file"
+          id="imageInput"
+          accept=".jpg,.jpeg,.png,.ima"
+          hidden
+        />
+
+        <div class="upload-btn-row">
+          <button type="button" class="choose-file-btn" id="chooseBtn">
+            Choose File
+          </button>
+          <button type="submit" class="main-btn start-btn" id="startBtn">
+            Start
+          </button>
+        </div>
+
+        <p id="selectedFileName" class="selected-file-name">No file selected</p>
+
+        {% include '_progress.html' %}
+
+        <p id="uploadWarning" class="upload-warning" role="alert"></p>
+      </form>
+    </div>
+  </div>
+
+  <div class="detect-note-box notice-warning">
+    <div class="detect-note-icon"><i data-feather="alert-triangle"></i></div>
+    <p>
+      <strong>Make sure this is a coronary angiography image.</strong> The model
+      was trained only on coronary angiography; any other image will produce
+      meaningless results.
+    </p>
+  </div>
+
+  <div class="detect-note-box">
+    <div class="detect-note-icon"><i data-feather="film"></i></div>
+    <p>
+      <strong>Multi-frame .ima files:</strong> after upload you can review the
+      frames suggested by SSIM (most different from the first frame) or pick a
+      frame manually before running detection.
+    </p>
+  </div>
+
+  <div class="detect-note-box">
+    <div class="detect-note-icon"><i data-feather="lock"></i></div>
+    <p>
+      <strong>Privacy:</strong> uploaded files and results are deleted
+      automatically {{ retention_hours }} hours after upload and are only
+      accessible from your browser session.
+    </p>
+  </div>
+</div>
+{% endblock %} {% block scripts %}
+<script src="{{ url_for('static', filename='js/progress.js') }}"></script>
+<script src="{{ url_for('static', filename='js/detect.js') }}"></script>
+{% endblock %}

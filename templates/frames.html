@@ -1,0 +1,95 @@
+{% extends 'base.html' %} {% block title %}Select Frame{% endblock %} {% block
+content %}
+<div class="page-section" id="framesPage">
+  <h2>Select a Frame</h2>
+  <p class="page-sub">
+    Your IMA file contains <strong>{{ meta.n_frames }}</strong> frames. Choose
+    the frame to send to the model: use a suggestion or browse manually.
+  </p>
+
+  <div class="panel">
+    <h3><i data-feather="star"></i> Suggested frames</h3>
+    <p class="panel-desc">
+      Ranked by SSIM against frame 1 (assumed to be before contrast injection).
+      The lowest SSIM means the frame differs the most from frame 1, which
+      usually shows the contrast-filled vessels best. Neighbouring frames that
+      look alike are skipped.
+    </p>
+    <div class="candidate-row" id="candidates">
+      {% for c in meta.suggested %}
+      <button type="button" class="candidate" data-frame="{{ c.frame }}">
+        <img
+          src="{{ data.previewBase }}{{ '%04d'|format(c.frame) }}.jpg"
+          alt="Frame {{ c.frame }}"
+          loading="lazy"
+        />
+        <span class="candidate-title">Frame {{ c.frame }}</span>
+        <span class="candidate-meta">SSIM {{ '%.3f'|format(c.ssim) }}</span>
+        {% if loop.first %}<span class="badge">Recommended</span>{% endif %}
+      </button>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3><i data-feather="activity"></i> SSIM across frames</h3>
+    <canvas
+      id="ssimChart"
+      class="ssim-chart"
+      aria-label="SSIM score of each frame compared with frame 1"
+    ></canvas>
+    <p id="chartHint" class="chart-hint">
+      Click the chart to select a frame. Green dots are suggestions.
+    </p>
+  </div>
+
+  <div class="panel">
+    <h3><i data-feather="sliders"></i> Browse all frames</h3>
+    <div class="browse-grid">
+      <img id="previewImg" class="preview-img" alt="Selected frame preview" />
+      <div class="browse-controls">
+        <label for="frameSlider"
+          >Frame: <strong id="frameLabel">1</strong> / {{ meta.n_frames
+          }}</label
+        >
+        <input
+          type="range"
+          id="frameSlider"
+          min="1"
+          max="{{ meta.n_frames }}"
+          value="1"
+        />
+        <label for="frameNumber">Or type a frame number</label>
+        <input
+          type="number"
+          id="frameNumber"
+          min="1"
+          max="{{ meta.n_frames }}"
+          step="1"
+          value="1"
+        />
+        <p id="frameInfo" class="frame-info"></p>
+      </div>
+    </div>
+  </div>
+
+  {% include '_progress.html' %}
+  <p id="runError" class="upload-warning" role="alert"></p>
+
+  <div class="action-row">
+    <button type="button" class="main-btn" id="detectBtn">
+      Run detection on frame <span id="btnFrame">1</span>
+    </button>
+    <a href="{{ url_for('detect_page') }}" class="main-btn secondary"
+      >Upload another file</a
+    >
+  </div>
+</div>
+
+<script id="frameData" type="application/json">
+  {{ data|tojson }}
+</script>
+{% endblock %} {% block scripts %}
+<script src="{{ url_for('static', filename='js/progress.js') }}"></script>
+<script src="{{ url_for('static', filename='js/frames.js') }}"></script>
+{% endblock %}

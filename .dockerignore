@@ -1,0 +1,7 @@
+.git
+jobs/
+.secret_key
+__pycache__/
+*.pyc
+venv/
+model/best_model.pth

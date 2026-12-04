@@ -1,0 +1,142 @@
+{% extends 'base.html' %} {% block title %}About System{% endblock %} {% block
+content %}
+<div class="about-section">
+  <h1>About System</h1>
+
+  <p class="about-desc">
+    This system helps detect stenosis (narrowing) in coronary arteries from
+    X-ray angiography images using artificial intelligence. It automatically
+    detects and marks stenosis areas and reports a confidence score for each
+    detection.
+  </p>
+
+  <div class="about-card-row">
+    <div class="about-card">
+      <div class="about-icon"><i data-feather="crosshair"></i></div>
+      <h3>What It Does</h3>
+      <p>
+        Automatically detects and marks stenosis areas in coronary arteries on
+        X-ray angiography images.
+      </p>
+    </div>
+
+    <div class="about-card">
+      <div class="about-icon"><i data-feather="cpu"></i></div>
+      <h3>AI Technology</h3>
+      <p>
+        A deep learning object-detection model (Faster R-CNN with CBAM) locates
+        stenosis with bounding boxes.
+      </p>
+    </div>
+
+    <div class="about-card">
+      <div class="about-icon"><i data-feather="shield"></i></div>
+      <h3>Clinical Support</h3>
+      <p>
+        A decision-support aid for faster and more consistent early
+        identification of stenosis by medical professionals.
+      </p>
+    </div>
+  </div>
+
+  <h2 class="about-heading">Model Performance</h2>
+  <p class="about-sub">
+    Evaluated on a held-out test set of {{ info.dataset.test }} images (TP {{
+    info.test_counts.tp }}, FP {{ info.test_counts.fp }}, FN {{
+    info.test_counts.fn }}).
+  </p>
+  <div class="metric-row">
+    {% for name, value, note in info.metrics %}
+    <div class="metric-card">
+      <div class="metric-value">{{ value }}</div>
+      <div class="metric-name">{{ name }}</div>
+      <div class="metric-note">{{ note }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <h2 class="about-heading">Model Details</h2>
+  <table class="info-table">
+    <tr>
+      <th>Version</th>
+      <td>{{ info.version }}</td>
+    </tr>
+    <tr>
+      <th>Architecture</th>
+      <td>{{ info.architecture }}</td>
+    </tr>
+    <tr>
+      <th>Classes</th>
+      <td>{{ info.classes }}</td>
+    </tr>
+    <tr>
+      <th>Input</th>
+      <td>{{ info.input }}</td>
+    </tr>
+    <tr>
+      <th>Preprocessing</th>
+      <td>
+        Black border removal → CLAHE → resize to 600 × 600 → Fast Non-Local
+        Means denoising
+      </td>
+    </tr>
+    <tr>
+      <th>Dataset split</th>
+      <td>
+        {{ '{:,}'.format(info.dataset.train) }} train / {{
+        info.dataset.validation }} validation / {{ info.dataset.test }} test
+        images
+      </td>
+    </tr>
+    <tr>
+      <th>Accepted inputs</th>
+      <td>
+        JPG, JPEG, PNG, and multi-frame IMA (DICOM) with SSIM-assisted frame
+        selection
+      </td>
+    </tr>
+  </table>
+
+  <h2 class="about-heading">Limitations</h2>
+  <ul class="limit-list">
+    <li>
+      Only for <strong>coronary angiography</strong> images. Other image types
+      give meaningless results.
+    </li>
+    <li>
+      Works on a <strong>single 2D frame</strong>. Results depend on which frame
+      is analysed and on contrast quality.
+    </li>
+    <li>
+      SSIM-based frame suggestion assumes frame 1 was recorded before contrast
+      injection; always check the suggested frame visually.
+    </li>
+    <li>
+      Performance was measured on one dataset and has
+      <strong>not been validated clinically</strong>. False positives and missed
+      stenoses occur.
+    </li>
+    <li>
+      The confidence value is a model score, not the probability that a patient
+      has disease.
+    </li>
+  </ul>
+
+  <h2 class="about-heading">Data Privacy</h2>
+  <p class="about-desc">
+    Uploaded files and results are stored temporarily on the server, are only
+    accessible from the browser session that uploaded them, and are deleted
+    automatically {{ retention_hours }} hours after upload. The original file
+    name is never stored.
+  </p>
+
+  <div class="about-note-box">
+    <div class="note-icon"><i data-feather="info"></i></div>
+    <p>
+      This system was developed as a research prototype to support
+      decision-making and is not a substitute for a physician's clinical
+      judgement.
+    </p>
+  </div>
+</div>
+{% endblock %}
